@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoraggio performance consegne</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="app-header">
+    <div>
+      <div class="eyebrow"></div>
+      <h1>Monitoraggio performance consegne</h1>
+      <div class="subtitle">Console giornaliera per resa, volumi e causali operative</div>
+    </div>
+  </header>
+
+  <main>
+    <nav class="tabs page-nav" aria-label="Pagine report">
+      <button type="button" class="tab-button active" data-tab-target="dashboard">Dashboard</button>
+      <button type="button" class="tab-button" data-tab-target="input">Inserimento dati</button>
+      <button type="button" class="tab-button" data-tab-target="kpi">Causali KPI</button>
+   <!--    <button type="button" class="tab-button" data-tab-target="monitoring">Monitoraggio esclusioni</button> -->
+      <button type="button" class="tab-button" data-tab-target="history">Archivio giornate</button>
+    </nav>
+
+    <section class="tab-panel page-panel active" id="tab-dashboard" data-tab-panel="dashboard">
+      <div class="page-heading">
+        <div>
+          <h2>Dashboard operativa</h2>
+          <p>Vista sintetica.</p>
+        </div>
+      </div>
+      <div class="dashboard-grid">
+        <div class="card performance-card">
+          <div class="card-title">Performance</div>
+          <div class="resa-label">Resa consegnabile</div>
+          <div class="resa-value" id="resa_value" aria-live="polite">—</div>
+          <table class="summary-table" id="summary_table" role="grid" aria-label="Riepilogo performance"></table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Target</div>
+          <div class="targets">
+            <div class="target-box target-100">
+              <div class="label">Gap su 100% performance</div>
+              <div class="value" id="target_100_text">—</div>
+              <div class="status" id="target_100_status"></div>
+            </div>
+            <div class="target-box">
+              <div class="label">Soglia minima</div>
+              <div class="value" id="target_min_text">—</div>
+              <div class="status" id="target_min_status"></div>
+            </div>
+            <div class="target-box">
+              <div class="label">Target 95,00%</div>
+              <div class="value" id="target_95_text">—</div>
+              <div class="status" id="target_95_status"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel page-panel" id="tab-input" data-tab-panel="input">
+      <div class="page-heading">
+        <div>
+          <h2>Inserimento dati</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Importa</div>
+        <div class="input-group">
+          <label for="file_import">File Excel</label>
+          <input type="file" id="file_import" accept=".xlsx,.xls" aria-label="Carica file dati">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Parametri</div>
+        <div class="form-grid">
+          <div class="input-group">
+            <label for="sede">Sede</label>
+            <input type="text" id="sede" value="" placeholder="V9" maxlength="20" aria-label="Sede">
+          </div>
+          <div class="input-group">
+            <label for="data_report">Data</label>
+            <input type="text" id="data_report" value="" placeholder="GG-MM-AA" maxlength="8" aria-label="Data report">
+          </div>
+          <div class="input-group">
+            <label for="vol_consegnabile">Volume consegnabile</label>
+            <input type="text" id="vol_consegnabile" value="" inputmode="numeric" placeholder="0" aria-label="Volume consegnabile">
+          </div>
+          <div class="input-group shop-row">
+            <label for="spedizioni_shop">shop</label>
+            <input type="number" id="spedizioni_shop" min="0" step="1" placeholder="0" aria-label="Spedizioni shop consegnate">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel page-panel" id="tab-kpi" data-tab-panel="kpi">
+      <div class="page-heading">
+        <div>
+          <h2>KPI</h2>
+          <p>Dettaglio delle causali.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Non consegnate</div>
+        <div class="causali-table-wrapper">
+          <table class="causali-table" id="causali_table">
+            <thead>
+              <tr>
+                <th>Causale</th>
+                <th class="col-num">Totale</th>
+                <th class="col-num">% volume</th>
+              </tr>
+            </thead>
+            <tbody id="causali_body"></tbody>
+            <tfoot>
+              <tr class="row-tot" id="row_vol_non_consegnato">
+                <td>Totale</td>
+                <td class="col-num" id="vol_non_consegnato_display">0</td>
+                <td class="col-num" id="vol_non_consegnato_pct">0%</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+<!--     <section class="tab-panel page-panel" id="tab-monitoring" data-tab-panel="monitoring">
+      <div class="page-heading">
+        <div>
+          <h2>Monitoraggio esclusioni</h2>
+          <p>Volumi importati e tracciati separatamente perché non inclusi nel KPI operativo.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Esclusioni monitorate</div>
+        <div class="causali-table-wrapper">
+          <table class="causali-table excluded-table" id="excluded_table">
+            <thead>
+              <tr>
+                <th>Causale</th>
+                <th>Categoria</th>
+                <th class="col-num">Totale</th>
+              </tr>
+            </thead>
+            <tbody id="excluded_body">
+              <tr class="empty-row"><td colspan="3">Nessun dato importato.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section> -->
+
+    <section class="tab-panel page-panel" id="tab-history" data-tab-panel="history">
+      <div class="page-heading">
+        <div>
+          <h2>Archivio giornate</h2>
+          <p>Salvataggio locale.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Storico giornate</div>
+        <div class="memory-actions">
+          <div class="input-group">
+            <label for="calendario_data">Data</label>
+            <input type="date" id="calendario_data" aria-label="Data giornata da salvare">
+          </div>
+          <div class="memory-buttons">
+            <button type="button" class="btn-shop" id="btn_salva_giornata">Salva</button>
+            <button type="button" class="btn-shop" id="btn_elimina_giornata">Elimina</button>
+            <button type="button" class="btn-shop btn-danger" id="btn_svuota_memoria">Svuota </button>
+          </div>
+        </div>
+
+        <div class="memory-status" id="memoria_status" aria-live="polite"></div>
+
+        <div class="memory-stats">
+          <div class="target-box">
+            <div class="label">Settimana</div>
+            <div class="value" id="memoria_settimana">—</div>
+            <div class="status">Lun-Dom</div>
+          </div>
+          <div class="target-box">
+            <div class="label">Media settimanale</div>
+            <div class="value" id="memoria_media_settimanale">—</div>
+            <div class="status" id="memoria_giorni_settimana">0 giornate salvate</div>
+          </div>
+          <div class="target-box">
+            <div class="label">Volume settimana</div>
+            <div class="value" id="memoria_volume_settimana">—</div>
+            <div class="status" id="memoria_trend">—</div>
+          </div>
+        </div>
+
+        <div class="memory-table-wrapper">
+          <table class="memory-table" aria-label="Calendario settimana salvata">
+            <thead>
+              <tr>
+                <th>Giorno</th>
+                <th>Data</th>
+                <th class="col-num">Resa</th>
+                <th class="col-num">Volume</th>
+                <th class="col-num">Non cons.</th>
+              </tr>
+            </thead>
+            <tbody id="calendario_week_body"></tbody>
+          </table>
+        </div>
+
+        <div class="card-title memory-history-title">Storico recente</div>
+        <div class="memory-table-wrapper">
+          <table class="memory-table" aria-label="Storico giornate salvate">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Sede</th>
+                <th class="col-num">Resa</th>
+                <th class="col-num">Base</th>
+                <th class="col-num">Non cons.</th>
+              </tr>
+            </thead>
+            <tbody id="storico_body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Creato da Andrea Franchina</span>
+  </footer>
+
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="config/kpi-config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
